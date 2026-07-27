@@ -10,9 +10,16 @@
     <style>
         /* 🔥 ESTILOS DE LA INTERFAZ VISUAL (PANTALLA) */
         @media screen {
-            body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f4f8; margin: 0; display: flex; justify-content: center; align-items: center; height: 100vh; color: #333; }
-            .container { background-color: #ffffff; padding: 40px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); text-align: center; width: 90%; max-width: 500px; }
-            h1 { font-size: 32px; margin-bottom: 30px; color: #1a1a1a; font-weight: 800; }
+            body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f4f8; margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; color: #333; }
+            .container { background-color: #ffffff; padding: 40px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); text-align: center; width: 90%; max-width: 500px; margin: 20px 0; }
+            h1 { font-size: 32px; margin-bottom: 20px; color: #1a1a1a; font-weight: 800; }
+            
+            /* Contenedor de configuración de cajas */
+            .config-box { text-align: left; background-color: #f8fafc; padding: 20px; border-radius: 8px; border: 1px solid #e2e8f0; margin-bottom: 20px; }
+            .config-box label { font-weight: bold; color: #0284c7; font-size: 15px; display: block; margin-bottom: 8px; }
+            .config-box select, .config-box input { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 5px; font-size: 14px; outline: none; box-sizing: border-box; }
+            .config-box select:focus, .config-box input:focus { border-color: #0284c7; }
+            
             .upload-box { border: 2px dashed #cbd5e1; border-radius: 8px; padding: 30px; cursor: pointer; transition: all 0.3s ease; margin-bottom: 20px; background-color: #f8fafc; position: relative; }
             .upload-box:hover { border-color: #0284c7; background-color: #f0f9ff; }
             .upload-box svg { width: 40px; height: 40px; fill: #0284c7; margin-bottom: 10px; }
@@ -55,15 +62,36 @@
     <!-- INTERFAZ VISUAL -->
     <div class="container" id="ui-container">
         <h1>Generador de Etiquetas</h1>
-        <div class="upload-box">
-            <svg viewBox="0 0 24 24"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.36 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></svg>
-            <div class="upload-text">Subir archivo .csv</div>
-            <input type="file" id="file-input" accept=".csv">
+        
+        <!-- NUEVO: Selector de Modelo de Cajas -->
+        <div class="config-box">
+            <label for="box-model">1. Seleccioná el modelo de caja:</label>
+            <select id="box-model">
+                <option value="10">JP TECNOPRESENTE (Cajas de 10 equipos)</option>
+                <option value="10">PIXART (Cajas de 10 equipos)</option>
+                <option value="5">PIXART (Cajas de 5 equipos)</option>
+                <option value="custom">Otro (Ingresar manualmente)</option>
+            </select>
+            
+            <div id="custom-box-container" style="display: none; margin-top: 15px;">
+                <label for="custom-capacity" style="color: #475569;">Ingresá la cantidad de netbooks por caja:</label>
+                <input type="number" id="custom-capacity" min="1" placeholder="Ej: 4">
+            </div>
         </div>
+
+        <div class="config-box" style="background-color: transparent; border: none; padding: 0;">
+            <label>2. Subí el archivo CSV:</label>
+            <div class="upload-box">
+                <svg viewBox="0 0 24 24"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.36 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></svg>
+                <div class="upload-text">Seleccionar archivo .csv</div>
+                <input type="file" id="file-input" accept=".csv">
+            </div>
+        </div>
+        
         <p style="font-size: 14px; color: #64748b; font-weight: bold;">⚠️ Al procesar, selecciona "Guardar como PDF" en la ventana de impresión.</p>
     </div>
 
-    <!-- CUADRO EMERGENTE (MODAL) -->
+    <!-- CUADRO EMERGENTE (MODAL) PARA COLUMNAS FALTANTES -->
     <div id="modal" class="modal-overlay">
         <div class="modal-box">
             <h3 id="modal-title">Falta Columna</h3>
@@ -77,12 +105,25 @@
     <div id="print-area"></div>
 
     <script>
+        // Elementos de UI
         const fileInput = document.getElementById('file-input');
         const printArea = document.getElementById('print-area');
         const modal = document.getElementById('modal');
         const modalTitle = document.getElementById('modal-title');
         const modalSelect = document.getElementById('modal-select');
         const modalBtn = document.getElementById('modal-btn');
+        const boxModelSelect = document.getElementById('box-model');
+        const customBoxContainer = document.getElementById('custom-box-container');
+        const customCapacityInput = document.getElementById('custom-capacity');
+
+        // Mostrar/Ocultar el input manual de cajas
+        boxModelSelect.addEventListener('change', (e) => {
+            if (e.target.value === 'custom') {
+                customBoxContainer.style.display = 'block';
+            } else {
+                customBoxContainer.style.display = 'none';
+            }
+        });
 
         // Función para pausar y preguntar por la columna faltante
         function preguntarColumna(clave, encabezados) {
@@ -111,6 +152,19 @@
             const file = e.target.files[0];
             if (!file) return;
 
+            // DETERMINAR LA CAPACIDAD DE LA CAJA (DIVISOR)
+            let equiposPorCaja = 10; // Valor por defecto
+            if (boxModelSelect.value === 'custom') {
+                equiposPorCaja = parseInt(customCapacityInput.value);
+                if (isNaN(equiposPorCaja) || equiposPorCaja <= 0) {
+                    alert("Por favor, ingresá una cantidad válida de netbooks por caja antes de subir el archivo.");
+                    fileInput.value = ""; 
+                    return;
+                }
+            } else {
+                equiposPorCaja = parseInt(boxModelSelect.value);
+            }
+
             const reader = new FileReader();
             reader.onload = async (event) => {
                 const data = new Uint8Array(event.target.result);
@@ -121,6 +175,7 @@
 
                 if (datosExcel.length === 0) {
                     alert("El archivo está vacío o dañado.");
+                    fileInput.value = "";
                     return;
                 }
 
@@ -160,13 +215,17 @@
 
                     const equiposValor = map.EQUIPOS ? limpiarValor(fila[map.EQUIPOS]) : "0";
                     const cantidadEquipos = parseInt(equiposValor) || 0;
-                    const cantidadDeEtiquetas = cantidadEquipos > 0 ? Math.ceil(cantidadEquipos / 10) : 1; 
+                    
+                    // LÓGICA DE MATEMÁTICA CON EL NUEVO DIVISOR
+                    const cantidadDeEtiquetas = cantidadEquipos > 0 ? Math.ceil(cantidadEquipos / equiposPorCaja) : 1; 
 
                     for (let i = 0; i < cantidadDeEtiquetas; i++) {
                         let textoNumeracion = "";
-                        if (cantidadEquipos > 0 && cantidadEquipos < 10) {
+                        
+                        // LÓGICA DE FRACCIÓN VS NÚMERO
+                        if (cantidadEquipos > 0 && cantidadEquipos < equiposPorCaja) {
                             textoNumeracion = cantidadEquipos.toString();
-                        } else if (cantidadEquipos >= 10) {
+                        } else if (cantidadEquipos >= equiposPorCaja) {
                             textoNumeracion = `${i + 1}/${cantidadDeEtiquetas}`;
                         }
 
