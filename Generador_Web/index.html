@@ -3,47 +3,80 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Política de Seguridad (CSP) para mitigar alertas de phishing en escáneres -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' blob: data:;">
     <title>Generador de Etiquetas PDF</title>
-    <!-- Importamos la librería para leer Excel directamente en la web -->
     <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
     
     <style>
-        /* 🔥 ESTILOS DE LA INTERFAZ VISUAL (PANTALLA) */
+        /* 🔥 VARIABLES DE COLOR (MODO CLARO Y OSCURO) */
+        :root {
+            --bg-body: #f0f4f8;
+            --bg-container: #ffffff;
+            --text-main: #333333;
+            --text-heading: #1a1a1a;
+            --bg-box: #f8fafc;
+            --border-color: #e2e8f0;
+            --upload-border: #cbd5e1;
+            --upload-hover: #f0f9ff;
+            --input-bg: #ffffff;
+            --text-muted: #64748b;
+            --text-accent: #0284c7;
+        }
+
+        body.dark-mode {
+            --bg-body: #0f172a;
+            --bg-container: #1e293b;
+            --text-main: #e2e8f0;
+            --text-heading: #f8fafc;
+            --bg-box: #334155;
+            --border-color: #475569;
+            --upload-border: #475569;
+            --upload-hover: #0f172a;
+            --input-bg: #1e293b;
+            --text-muted: #94a3b8;
+            --text-accent: #38bdf8;
+        }
+
+        /* 🔥 ESTILOS DE LA INTERFAZ VISUAL */
         @media screen {
-            body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f4f8; margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; color: #333; }
-            .container { background-color: #ffffff; padding: 40px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); text-align: center; width: 90%; max-width: 500px; margin: 20px 0; }
-            h1 { font-size: 32px; margin-bottom: 20px; color: #1a1a1a; font-weight: 800; }
+            body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: var(--bg-body); margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; color: var(--text-main); transition: background-color 0.3s, color 0.3s; }
             
-            /* Contenedor de configuración de cajas */
-            .config-box { text-align: left; background-color: #f8fafc; padding: 20px; border-radius: 8px; border: 1px solid #e2e8f0; margin-bottom: 20px; }
-            .config-box label { font-weight: bold; color: #0284c7; font-size: 15px; display: block; margin-bottom: 8px; }
-            .config-box select, .config-box input { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 5px; font-size: 14px; outline: none; box-sizing: border-box; }
-            .config-box select:focus, .config-box input:focus { border-color: #0284c7; }
+            .container { background-color: var(--bg-container); padding: 40px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); text-align: center; width: 90%; max-width: 500px; margin: 20px 0; position: relative; transition: background-color 0.3s; }
+            h1 { font-size: 32px; margin-bottom: 20px; color: var(--text-heading); font-weight: 800; }
             
-            .upload-box { border: 2px dashed #cbd5e1; border-radius: 8px; padding: 30px; cursor: pointer; transition: all 0.3s ease; margin-bottom: 20px; background-color: #f8fafc; position: relative; }
-            .upload-box:hover { border-color: #0284c7; background-color: #f0f9ff; }
-            .upload-box svg { width: 40px; height: 40px; fill: #0284c7; margin-bottom: 10px; }
-            .upload-text { font-size: 18px; color: #0284c7; font-weight: 600; text-decoration: underline; }
+            /* Botón de Modo Oscuro */
+            .theme-toggle { position: absolute; top: 20px; right: 20px; background: none; border: none; font-size: 24px; cursor: pointer; color: var(--text-heading); transition: transform 0.2s; }
+            .theme-toggle:hover { transform: scale(1.1); }
+
+            .config-box { text-align: left; background-color: var(--bg-box); padding: 20px; border-radius: 8px; border: 1px solid var(--border-color); margin-bottom: 20px; transition: background-color 0.3s, border-color 0.3s; }
+            .config-box label { font-weight: bold; color: var(--text-accent); font-size: 15px; display: block; margin-bottom: 8px; }
+            .config-box select, .config-box input { width: 100%; padding: 10px; border: 1px solid var(--upload-border); border-radius: 5px; font-size: 14px; outline: none; box-sizing: border-box; background-color: var(--input-bg); color: var(--text-main); transition: background-color 0.3s, color 0.3s; }
+            .config-box select:focus, .config-box input:focus { border-color: var(--text-accent); }
+            
+            .upload-box { border: 2px dashed var(--upload-border); border-radius: 8px; padding: 30px; cursor: pointer; transition: all 0.3s ease; margin-bottom: 20px; background-color: var(--bg-box); position: relative; }
+            .upload-box:hover { border-color: var(--text-accent); background-color: var(--upload-hover); }
+            .upload-box svg { width: 40px; height: 40px; fill: var(--text-accent); margin-bottom: 10px; }
+            .upload-text { font-size: 18px; color: var(--text-accent); font-weight: 600; text-decoration: underline; }
             input[type="file"] { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
             
-            .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: none; justify-content: center; align-items: center; z-index: 1000; }
-            .modal-box { background: #fff; padding: 25px; border-radius: 8px; width: 80%; max-width: 400px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); text-align: left; }
+            .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); display: none; justify-content: center; align-items: center; z-index: 1000; }
+            .modal-box { background: var(--bg-container); padding: 25px; border-radius: 8px; width: 80%; max-width: 400px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); text-align: left; }
             .modal-box h3 { margin-top: 0; color: #dc2626; font-size: 18px; }
-            .modal-box p { font-size: 14px; color: #475569; margin-bottom: 15px; }
-            .modal-box select { width: 100%; padding: 10px; margin-bottom: 20px; border: 1px solid #cbd5e1; border-radius: 5px; font-size: 14px; outline: none; }
+            .modal-box p { font-size: 14px; color: var(--text-muted); margin-bottom: 15px; }
+            .modal-box select { width: 100%; padding: 10px; margin-bottom: 20px; border: 1px solid var(--border-color); border-radius: 5px; font-size: 14px; outline: none; background: var(--input-bg); color: var(--text-main); }
             .modal-box button { width: 100%; padding: 12px; background: #0284c7; color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer; transition: 0.2s; }
             .modal-box button:hover { background: #0369a1; }
             
-            /* Ocultamos las etiquetas en la pantalla */
             #print-area { display: none; }
         }
 
-        /* 🔥 ESTILOS PARA CUANDO SE GENERA EL PDF (IMPRESIÓN) */
+        /* 🔥 ESTILOS PARA IMPRESIÓN (SIEMPRE BLANCO Y NEGRO) */
         @media print {
             #ui-container, #modal { display: none !important; }
             #print-area { display: block !important; }
             @page { size: A4; margin: 20mm 16mm; }
-            body { background-color: #ffffff; margin: 0; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            body { background-color: #ffffff !important; color: #000000 !important; margin: 0; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
             .etiquetas-container { display: block; font-family: 'Times New Roman', Times, serif; }
             .etiqueta { width: 100%; min-height: 55mm; margin-bottom: 6mm; background-color: #ffffff; color: #000000; padding: 4mm; box-sizing: border-box; page-break-inside: avoid; }
             .etiqueta-borde-interno { position: relative; width: 100%; height: 100%; min-height: 45mm; border: 2px solid #000000; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 15px 20px; box-sizing: border-box; }
@@ -59,11 +92,10 @@
 </head>
 <body>
 
-    <!-- INTERFAZ VISUAL -->
     <div class="container" id="ui-container">
+        <button id="theme-toggle" class="theme-toggle" aria-label="Cambiar tema">🌙</button>
         <h1>Generador de Etiquetas</h1>
         
-        <!-- NUEVO: Selector de Modelo de Cajas -->
         <div class="config-box">
             <label for="box-model">1. Seleccioná el modelo de caja:</label>
             <select id="box-model">
@@ -74,7 +106,7 @@
             </select>
             
             <div id="custom-box-container" style="display: none; margin-top: 15px;">
-                <label for="custom-capacity" style="color: #475569;">Ingresá la cantidad de netbooks por caja:</label>
+                <label for="custom-capacity" style="color: var(--text-muted);">Ingresá la cantidad de netbooks por caja:</label>
                 <input type="number" id="custom-capacity" min="1" placeholder="Ej: 4">
             </div>
         </div>
@@ -88,10 +120,9 @@
             </div>
         </div>
         
-        <p style="font-size: 14px; color: #64748b; font-weight: bold;">⚠️ Al procesar, selecciona "Guardar como PDF" en la ventana de impresión.</p>
+        <p style="font-size: 14px; color: var(--text-muted); font-weight: bold;">⚠️ Al procesar, selecciona "Guardar como PDF" en la ventana de impresión.</p>
     </div>
 
-    <!-- CUADRO EMERGENTE (MODAL) PARA COLUMNAS FALTANTES -->
     <div id="modal" class="modal-overlay">
         <div class="modal-box">
             <h3 id="modal-title">Falta Columna</h3>
@@ -101,11 +132,31 @@
         </div>
     </div>
 
-    <!-- CONTENEDOR INVISIBLE (SE ACTIVA AL IMPRIMIR EL PDF) -->
     <div id="print-area"></div>
 
     <script>
-        // Elementos de UI
+        // LÓGICA DE MODO OSCURO
+        const themeToggle = document.getElementById('theme-toggle');
+        const body = document.body;
+        
+        // Verificar preferencia guardada
+        if (localStorage.getItem('theme') === 'dark') {
+            body.classList.add('dark-mode');
+            themeToggle.textContent = '☀️';
+        }
+
+        themeToggle.addEventListener('click', () => {
+            body.classList.toggle('dark-mode');
+            if (body.classList.contains('dark-mode')) {
+                localStorage.setItem('theme', 'dark');
+                themeToggle.textContent = '☀️';
+            } else {
+                localStorage.setItem('theme', 'light');
+                themeToggle.textContent = '🌙';
+            }
+        });
+
+        // ELEMENTOS UI Y LÓGICA DE GENERACIÓN
         const fileInput = document.getElementById('file-input');
         const printArea = document.getElementById('print-area');
         const modal = document.getElementById('modal');
@@ -116,7 +167,6 @@
         const customBoxContainer = document.getElementById('custom-box-container');
         const customCapacityInput = document.getElementById('custom-capacity');
 
-        // Mostrar/Ocultar el input manual de cajas
         boxModelSelect.addEventListener('change', (e) => {
             if (e.target.value === 'custom') {
                 customBoxContainer.style.display = 'block';
@@ -125,7 +175,6 @@
             }
         });
 
-        // Función para pausar y preguntar por la columna faltante
         function preguntarColumna(clave, encabezados) {
             return new Promise((resolve) => {
                 modalTitle.textContent = `Falta el dato: "${clave}"`;
@@ -147,13 +196,11 @@
             });
         }
 
-        // Lógica al subir un archivo
         fileInput.addEventListener('change', (e) => {
             const file = e.target.files[0];
             if (!file) return;
 
-            // DETERMINAR LA CAPACIDAD DE LA CAJA (DIVISOR)
-            let equiposPorCaja = 10; // Valor por defecto
+            let equiposPorCaja = 10;
             if (boxModelSelect.value === 'custom') {
                 equiposPorCaja = parseInt(customCapacityInput.value);
                 if (isNaN(equiposPorCaja) || equiposPorCaja <= 0) {
@@ -168,7 +215,6 @@
             const reader = new FileReader();
             reader.onload = async (event) => {
                 const data = new Uint8Array(event.target.result);
-                // Leemos el Excel/CSV forzando UTF-8
                 const workbook = XLSX.read(data, {type: 'array', codepage: 65001});
                 const sheetName = workbook.SheetNames[0];
                 const datosExcel = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { defval: "" });
@@ -184,7 +230,6 @@
 
                 let map = { CUE: null, NOMBRE: null, LOCALIDAD: null, DEPARTAMENTO: null, EQUIPOS: null };
 
-                // Autodetección
                 encabezadosOriginales.forEach((original, index) => {
                     const h = encabezadosLimpios[index];
                     if (h.includes("CUE") && !map.CUE) map.CUE = original;
@@ -194,14 +239,12 @@
                     else if ((h.includes("EQUIPO") || h.includes("CANTIDAD") || h.includes("TOTAL")) && !map.EQUIPOS) map.EQUIPOS = original;
                 });
 
-                // Revisión de columnas faltantes
                 for (const clave in map) {
                     if (map[clave] === null) {
                         map[clave] = await preguntarColumna(clave, encabezadosOriginales);
                     }
                 }
 
-                // Generar HTML de las etiquetas
                 let htmlContent = '<div class="etiquetas-container">';
                 
                 const limpiarValor = (valor) => {
@@ -216,13 +259,11 @@
                     const equiposValor = map.EQUIPOS ? limpiarValor(fila[map.EQUIPOS]) : "0";
                     const cantidadEquipos = parseInt(equiposValor) || 0;
                     
-                    // LÓGICA DE MATEMÁTICA CON EL NUEVO DIVISOR
                     const cantidadDeEtiquetas = cantidadEquipos > 0 ? Math.ceil(cantidadEquipos / equiposPorCaja) : 1; 
 
                     for (let i = 0; i < cantidadDeEtiquetas; i++) {
                         let textoNumeracion = "";
                         
-                        // LÓGICA DE FRACCIÓN VS NÚMERO
                         if (cantidadEquipos > 0 && cantidadEquipos < equiposPorCaja) {
                             textoNumeracion = cantidadEquipos.toString();
                         } else if (cantidadEquipos >= equiposPorCaja) {
@@ -250,13 +291,10 @@
 
                 htmlContent += '</div>';
                 
-                // Inyectar en el documento y llamar al PDF nativo
                 printArea.innerHTML = htmlContent;
                 
-                // Un pequeño respiro para que el navegador cargue el HTML antes de imprimir
                 setTimeout(() => {
                     window.print();
-                    // Limpiar el input para permitir subir el mismo archivo de nuevo si se desea
                     fileInput.value = ""; 
                 }, 500);
             };
