@@ -3,115 +3,73 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- Política de Seguridad (CSP) para mitigar alertas de phishing en escáneres -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' blob: data:;">
     <title>Generador de Etiquetas PDF</title>
     <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
-    
     <style>
-        /* 🔥 VARIABLES DE COLOR (MODO CLARO Y OSCURO) */
-        :root {
-            --bg-body: #f0f4f8;
-            --bg-container: #ffffff;
-            --text-main: #333333;
-            --text-heading: #1a1a1a;
-            --bg-box: #f8fafc;
-            --border-color: #e2e8f0;
-            --upload-border: #cbd5e1;
-            --upload-hover: #f0f9ff;
-            --input-bg: #ffffff;
-            --text-muted: #64748b;
-            --text-accent: #0284c7;
-        }
-
-        body.dark-mode {
-            --bg-body: #0f172a;
-            --bg-container: #1e293b;
-            --text-main: #e2e8f0;
-            --text-heading: #f8fafc;
-            --bg-box: #334155;
-            --border-color: #475569;
-            --upload-border: #475569;
-            --upload-hover: #0f172a;
-            --input-bg: #1e293b;
-            --text-muted: #94a3b8;
-            --text-accent: #38bdf8;
-        }
-
-        /* 🔥 ESTILOS DE LA INTERFAZ VISUAL */
+        :root { --bg-body:#f0f4f8; --bg-container:#fff; --text-main:#333; --text-heading:#1a1a1a; --bg-box:#f8fafc; --border-color:#e2e8f0; --upload-border:#cbd5e1; --upload-hover:#f0f9ff; --input-bg:#fff; --text-muted:#64748b; --text-accent:#0284c7; }
+        body.dark-mode { --bg-body:#0f172a; --bg-container:#1e293b; --text-main:#e2e8f0; --text-heading:#f8fafc; --bg-box:#334155; --border-color:#475569; --upload-border:#475569; --upload-hover:#0f172a; --input-bg:#1e293b; --text-muted:#94a3b8; --text-accent:#38bdf8; }
         @media screen {
-            body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: var(--bg-body); margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; color: var(--text-main); transition: background-color 0.3s, color 0.3s; }
-            
-            .container { background-color: var(--bg-container); padding: 40px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); text-align: center; width: 90%; max-width: 500px; margin: 20px 0; position: relative; transition: background-color 0.3s; }
-            h1 { font-size: 32px; margin-bottom: 20px; color: var(--text-heading); font-weight: 800; }
-            
-            /* Botón de Modo Oscuro */
-            .theme-toggle { position: absolute; top: 20px; right: 20px; background: none; border: none; font-size: 24px; cursor: pointer; color: var(--text-heading); transition: transform 0.2s; }
-            .theme-toggle:hover { transform: scale(1.1); }
-
-            .config-box { text-align: left; background-color: var(--bg-box); padding: 20px; border-radius: 8px; border: 1px solid var(--border-color); margin-bottom: 20px; transition: background-color 0.3s, border-color 0.3s; }
-            .config-box label { font-weight: bold; color: var(--text-accent); font-size: 15px; display: block; margin-bottom: 8px; }
-            .config-box select, .config-box input { width: 100%; padding: 10px; border: 1px solid var(--upload-border); border-radius: 5px; font-size: 14px; outline: none; box-sizing: border-box; background-color: var(--input-bg); color: var(--text-main); transition: background-color 0.3s, color 0.3s; }
-            .config-box select:focus, .config-box input:focus { border-color: var(--text-accent); }
-            
-            .upload-box { border: 2px dashed var(--upload-border); border-radius: 8px; padding: 30px; cursor: pointer; transition: all 0.3s ease; margin-bottom: 20px; background-color: var(--bg-box); position: relative; }
-            .upload-box:hover { border-color: var(--text-accent); background-color: var(--upload-hover); }
-            .upload-box svg { width: 40px; height: 40px; fill: var(--text-accent); margin-bottom: 10px; }
-            .upload-text { font-size: 18px; color: var(--text-accent); font-weight: 600; text-decoration: underline; }
-            input[type="file"] { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
-            
-            .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); display: none; justify-content: center; align-items: center; z-index: 1000; }
-            .modal-box { background: var(--bg-container); padding: 25px; border-radius: 8px; width: 80%; max-width: 400px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); text-align: left; }
-            .modal-box h3 { margin-top: 0; color: #dc2626; font-size: 18px; }
-            .modal-box p { font-size: 14px; color: var(--text-muted); margin-bottom: 15px; }
-            .modal-box select { width: 100%; padding: 10px; margin-bottom: 20px; border: 1px solid var(--border-color); border-radius: 5px; font-size: 14px; outline: none; background: var(--input-bg); color: var(--text-main); }
-            .modal-box button { width: 100%; padding: 12px; background: #0284c7; color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer; transition: 0.2s; }
-            .modal-box button:hover { background: #0369a1; }
-            
-            #print-area { display: none; }
+            body { font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif; background:var(--bg-body); margin:0; display:flex; justify-content:center; align-items:center; min-height:100vh; color:var(--text-main); transition:background-color .3s,color .3s; }
+            .container { background:var(--bg-container); padding:40px; border-radius:12px; box-shadow:0 10px 25px rgba(0,0,0,.1); text-align:center; width:90%; max-width:500px; margin:20px 0; position:relative; transition:background-color .3s; }
+            h1 { font-size:32px; margin-bottom:20px; color:var(--text-heading); font-weight:800; }
+            .theme-toggle { position:absolute; top:20px; right:20px; background:none; border:0; font-size:24px; cursor:pointer; color:var(--text-heading); transition:transform .2s; }
+            .theme-toggle:hover { transform:scale(1.1); }
+            .config-box { text-align:left; background:var(--bg-box); padding:20px; border-radius:8px; border:1px solid var(--border-color); margin-bottom:20px; transition:background-color .3s,border-color .3s; }
+            .config-box label { font-weight:bold; color:var(--text-accent); font-size:15px; display:block; margin-bottom:8px; }
+            .config-box select,.config-box input { width:100%; padding:10px; border:1px solid var(--upload-border); border-radius:5px; font-size:14px; outline:none; box-sizing:border-box; background:var(--input-bg); color:var(--text-main); }
+            .config-box select:focus,.config-box input:focus { border-color:var(--text-accent); }
+            .upload-box { border:2px dashed var(--upload-border); border-radius:8px; padding:30px; cursor:pointer; transition:all .3s ease; margin-bottom:20px; background:var(--bg-box); position:relative; }
+            .upload-box:hover { border-color:var(--text-accent); background:var(--upload-hover); }
+            .upload-box svg { width:40px; height:40px; fill:var(--text-accent); margin-bottom:10px; }
+            .upload-text { font-size:18px; color:var(--text-accent); font-weight:600; text-decoration:underline; }
+            input[type="file"] { position:absolute; top:0; left:0; width:100%; height:100%; opacity:0; cursor:pointer; }
+            .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,.6); display:none; justify-content:center; align-items:center; z-index:1000; }
+            .modal-box { background:var(--bg-container); padding:25px; border-radius:8px; width:80%; max-width:400px; box-shadow:0 10px 25px rgba(0,0,0,.3); text-align:left; }
+            .modal-box h3 { margin-top:0; color:#dc2626; font-size:18px; }
+            .modal-box p { font-size:14px; color:var(--text-muted); margin-bottom:15px; }
+            .modal-box select { width:100%; padding:10px; margin-bottom:20px; border:1px solid var(--border-color); border-radius:5px; font-size:14px; outline:none; background:var(--input-bg); color:var(--text-main); }
+            .modal-box button { width:100%; padding:12px; background:#0284c7; color:white; border:0; border-radius:5px; font-weight:bold; cursor:pointer; transition:.2s; }
+            .modal-box button:hover { background:#0369a1; }
+            #print-area { display:none; }
         }
-
-        /* 🔥 ESTILOS PARA IMPRESIÓN (SIEMPRE BLANCO Y NEGRO) */
         @media print {
-            #ui-container, #modal { display: none !important; }
-            #print-area { display: block !important; }
-            @page { size: A4; margin: 20mm 16mm; }
-            body { background-color: #ffffff !important; color: #000000 !important; margin: 0; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-            .etiquetas-container { display: block; font-family: 'Times New Roman', Times, serif; }
-            .etiqueta { width: 100%; min-height: 55mm; margin-bottom: 6mm; background-color: #ffffff; color: #000000; padding: 4mm; box-sizing: border-box; page-break-inside: avoid; }
-            .etiqueta-borde-interno { position: relative; width: 100%; height: 100%; min-height: 45mm; border: 2px solid #000000; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 15px 20px; box-sizing: border-box; }
-            .caja-equipos { position: absolute; top: 8px; left: 8px; border: 2px solid #000000; display: flex; flex-direction: column; justify-content: center; align-items: center; background-color: #ffffff; min-width: 55px; }
-            .numero-equipos { font-size: 26pt; font-weight: bold; line-height: 1; padding: 3px 12px; font-family: Arial, sans-serif; }
-            .texto-equipos { font-size: 8pt; font-weight: bold; border-top: 2px solid #000000; width: 100%; text-align: center; padding: 2px 0; font-family: Arial, sans-serif; }
-            .caja-numeracion { position: absolute; top: 8px; right: 8px; border: 2px solid #000000; padding: 5px 12px; font-size: 20pt; font-weight: bold; background-color: #ffffff; }
-            .cue { font-size: 38pt; font-weight: bold; letter-spacing: 2px; margin-bottom: 10px; }
-            .nombre { font-size: 18pt; text-transform: uppercase; margin-bottom: 8px; font-weight: bold; line-height: 1.2; width: 100%; text-wrap: balance; overflow-wrap: break-word; }
-            .ubicacion { font-size: 14pt; text-transform: uppercase; letter-spacing: 0.5px; line-height: 1.2; width: 100%; text-wrap: balance; overflow-wrap: break-word; }
+            #ui-container,#modal { display:none !important; }
+            #print-area { display:block !important; }
+            @page { size:A4; margin:20mm 16mm; }
+            body { background:#fff !important; color:#000 !important; margin:0; padding:0; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+            .etiquetas-container { display:block; font-family:'Times New Roman',Times,serif; }
+            .etiqueta { width:100%; min-height:55mm; margin-bottom:6mm; background:#fff; color:#000; padding:4mm; box-sizing:border-box; page-break-inside:avoid; }
+            .etiqueta-borde-interno { position:relative; width:100%; height:100%; min-height:45mm; border:2px solid #000; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; padding:15px 20px; box-sizing:border-box; }
+            .caja-equipos { position:absolute; top:8px; left:8px; border:2px solid #000; display:flex; flex-direction:column; justify-content:center; align-items:center; background:#fff; min-width:55px; }
+            .numero-equipos { font-size:26pt; font-weight:bold; line-height:1; padding:3px 12px; font-family:Arial,sans-serif; }
+            .texto-equipos { font-size:8pt; font-weight:bold; border-top:2px solid #000; width:100%; text-align:center; padding:2px 0; font-family:Arial,sans-serif; }
+            .caja-numeracion { position:absolute; top:8px; right:8px; border:2px solid #000; padding:5px 12px; font-size:20pt; font-weight:bold; background:#fff; }
+            .cue { font-size:38pt; font-weight:bold; letter-spacing:2px; margin-bottom:10px; }
+            .nombre { font-size:18pt; text-transform:uppercase; margin-bottom:8px; font-weight:bold; line-height:1.2; width:100%; text-wrap:balance; overflow-wrap:break-word; }
+            .ubicacion { font-size:14pt; text-transform:uppercase; letter-spacing:.5px; line-height:1.2; width:100%; text-wrap:balance; overflow-wrap:break-word; }
         }
     </style>
 </head>
 <body>
-
     <div class="container" id="ui-container">
         <button id="theme-toggle" class="theme-toggle" aria-label="Cambiar tema">🌙</button>
         <h1>Generador de Etiquetas</h1>
-        
         <div class="config-box">
             <label for="box-model">1. Seleccioná el modelo de caja:</label>
             <select id="box-model">
                 <option value="10">JP TECNOPRESENTE (Cajas de 10 equipos)</option>
                 <option value="10">PIXART (Cajas de 10 equipos)</option>
                 <option value="5">PIXART (Cajas de 5 equipos)</option>
+                <option value="pc-linux">PC LINUX</option>
                 <option value="custom">Otro (Ingresar manualmente)</option>
             </select>
-            
-            <div id="custom-box-container" style="display: none; margin-top: 15px;">
-                <label for="custom-capacity" style="color: var(--text-muted);">Ingresá la cantidad de netbooks por caja:</label>
+            <div id="custom-box-container" style="display:none;margin-top:15px;">
+                <label for="custom-capacity" style="color:var(--text-muted);">Ingresá la cantidad de netbooks por caja:</label>
                 <input type="number" id="custom-capacity" min="1" placeholder="Ej: 4">
             </div>
         </div>
-
-        <div class="config-box" style="background-color: transparent; border: none; padding: 0;">
+        <div class="config-box" style="background-color:transparent;border:none;padding:0;">
             <label>2. Subí el archivo CSV:</label>
             <div class="upload-box">
                 <svg viewBox="0 0 24 24"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.36 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></svg>
@@ -119,10 +77,8 @@
                 <input type="file" id="file-input" accept=".csv">
             </div>
         </div>
-        
-        <p style="font-size: 14px; color: var(--text-muted); font-weight: bold;">⚠️ Al procesar, selecciona "Guardar como PDF" en la ventana de impresión.</p>
+        <p style="font-size:14px;color:var(--text-muted);font-weight:bold;">⚠️ Al procesar, selecciona "Guardar como PDF" en la ventana de impresión.</p>
     </div>
-
     <div id="modal" class="modal-overlay">
         <div class="modal-box">
             <h3 id="modal-title">Falta Columna</h3>
@@ -131,20 +87,14 @@
             <button id="modal-btn">Confirmar y Continuar</button>
         </div>
     </div>
-
     <div id="print-area"></div>
-
     <script>
-        // LÓGICA DE MODO OSCURO
         const themeToggle = document.getElementById('theme-toggle');
         const body = document.body;
-        
-        // Verificar preferencia guardada
         if (localStorage.getItem('theme') === 'dark') {
             body.classList.add('dark-mode');
             themeToggle.textContent = '☀️';
         }
-
         themeToggle.addEventListener('click', () => {
             body.classList.toggle('dark-mode');
             if (body.classList.contains('dark-mode')) {
@@ -156,7 +106,6 @@
             }
         });
 
-        // ELEMENTOS UI Y LÓGICA DE GENERACIÓN
         const fileInput = document.getElementById('file-input');
         const printArea = document.getElementById('print-area');
         const modal = document.getElementById('modal');
@@ -168,30 +117,23 @@
         const customCapacityInput = document.getElementById('custom-capacity');
 
         boxModelSelect.addEventListener('change', (e) => {
-            if (e.target.value === 'custom') {
-                customBoxContainer.style.display = 'block';
-            } else {
-                customBoxContainer.style.display = 'none';
-            }
+            customBoxContainer.style.display = e.target.value === 'custom' ? 'block' : 'none';
         });
 
         function preguntarColumna(clave, encabezados) {
             return new Promise((resolve) => {
                 modalTitle.textContent = `Falta el dato: "${clave}"`;
                 modalSelect.innerHTML = '<option value="">-- Dejar vacío / Omitir --</option>';
-                
                 encabezados.forEach(enc => {
                     const opt = document.createElement('option');
                     opt.value = enc;
                     opt.textContent = enc;
                     modalSelect.appendChild(opt);
                 });
-
                 modal.style.display = 'flex';
-
                 modalBtn.onclick = () => {
                     modal.style.display = 'none';
-                    resolve(modalSelect.value === "" ? null : modalSelect.value);
+                    resolve(modalSelect.value === '' ? null : modalSelect.value);
                 };
             });
         }
@@ -199,84 +141,76 @@
         fileInput.addEventListener('change', (e) => {
             const file = e.target.files[0];
             if (!file) return;
-
+            const esPcLinux = boxModelSelect.value === 'pc-linux';
             let equiposPorCaja = 10;
             if (boxModelSelect.value === 'custom') {
-                equiposPorCaja = parseInt(customCapacityInput.value);
+                equiposPorCaja = parseInt(customCapacityInput.value, 10);
                 if (isNaN(equiposPorCaja) || equiposPorCaja <= 0) {
-                    alert("Por favor, ingresá una cantidad válida de netbooks por caja antes de subir el archivo.");
-                    fileInput.value = ""; 
+                    alert('Por favor, ingresá una cantidad válida de netbooks por caja antes de subir el archivo.');
+                    fileInput.value = '';
                     return;
                 }
-            } else {
-                equiposPorCaja = parseInt(boxModelSelect.value);
+            } else if (!esPcLinux) {
+                equiposPorCaja = parseInt(boxModelSelect.value, 10);
             }
 
             const reader = new FileReader();
             reader.onload = async (event) => {
                 const data = new Uint8Array(event.target.result);
-                const workbook = XLSX.read(data, {type: 'array', codepage: 65001});
+                const workbook = XLSX.read(data, { type: 'array', codepage: 65001 });
                 const sheetName = workbook.SheetNames[0];
-                const datosExcel = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { defval: "" });
-
+                const datosExcel = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { defval: '' });
                 if (datosExcel.length === 0) {
-                    alert("El archivo está vacío o dañado.");
-                    fileInput.value = "";
+                    alert('El archivo está vacío o dañado.');
+                    fileInput.value = '';
                     return;
                 }
-
                 const encabezadosOriginales = Object.keys(datosExcel[0]);
-                const encabezadosLimpios = encabezadosOriginales.map(h => h.toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim());
-
-                let map = { CUE: null, NOMBRE: null, LOCALIDAD: null, DEPARTAMENTO: null, EQUIPOS: null };
-
+                const encabezadosLimpios = encabezadosOriginales.map(h => h.toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim());
+                const map = { CUE: null, NOMBRE: null, LOCALIDAD: null, DEPARTAMENTO: null, EQUIPOS: null };
+                if (esPcLinux) map.MESA_ENTREGA = null;
                 encabezadosOriginales.forEach((original, index) => {
                     const h = encabezadosLimpios[index];
-                    if (h.includes("CUE") && !map.CUE) map.CUE = original;
-                    else if ((h.includes("NOMBRE") || h.includes("ESTABLECIMIENTO")) && !map.NOMBRE) map.NOMBRE = original;
-                    else if (h.includes("LOCALIDAD") && !map.LOCALIDAD) map.LOCALIDAD = original;
-                    else if (h.includes("DEPARTAMENTO") && !map.DEPARTAMENTO) map.DEPARTAMENTO = original;
-                    else if ((h.includes("EQUIPO") || h.includes("CANTIDAD") || h.includes("TOTAL")) && !map.EQUIPOS) map.EQUIPOS = original;
+                    if (h.includes('CUE') && !map.CUE) map.CUE = original;
+                    else if ((h.includes('NOMBRE') || h.includes('ESTABLECIMIENTO')) && !map.NOMBRE) map.NOMBRE = original;
+                    else if (h.includes('LOCALIDAD') && !map.LOCALIDAD) map.LOCALIDAD = original;
+                    else if (h.includes('DEPARTAMENTO') && !map.DEPARTAMENTO) map.DEPARTAMENTO = original;
+                    else if ((h.includes('EQUIPO') || h.includes('CANTIDAD') || h.includes('TOTAL')) && !map.EQUIPOS) map.EQUIPOS = original;
+                    else if (esPcLinux && h.includes('MESA') && h.includes('ENTREGA') && !map.MESA_ENTREGA) map.MESA_ENTREGA = original;
                 });
-
                 for (const clave in map) {
                     if (map[clave] === null) {
-                        map[clave] = await preguntarColumna(clave, encabezadosOriginales);
+                        const nombreColumna = clave === 'MESA_ENTREGA' ? 'MESA ENTREGA' : clave;
+                        map[clave] = await preguntarColumna(nombreColumna, encabezadosOriginales);
                     }
                 }
 
                 let htmlContent = '<div class="etiquetas-container">';
-                
                 const limpiarValor = (valor) => {
-                    if (valor === undefined || valor === null) return "";
+                    if (valor === undefined || valor === null) return '';
                     return valor.toString().trim().replace(/Âº/g, 'º').replace(/Ã‘/g, 'Ñ').replace(/Ã±/g, 'ñ').replace(/Â/g, '');
                 };
-
                 datosExcel.forEach(fila => {
-                    const cue = map.CUE ? limpiarValor(fila[map.CUE]) : "";
-                    if (!cue || cue === "") return;
-
-                    const equiposValor = map.EQUIPOS ? limpiarValor(fila[map.EQUIPOS]) : "0";
-                    const cantidadEquipos = parseInt(equiposValor) || 0;
-                    
-                    const cantidadDeEtiquetas = cantidadEquipos > 0 ? Math.ceil(cantidadEquipos / equiposPorCaja) : 1; 
-
+                    const cue = map.CUE ? limpiarValor(fila[map.CUE]) : '';
+                    if (!cue) return;
+                    const equiposValor = map.EQUIPOS ? limpiarValor(fila[map.EQUIPOS]) : '0';
+                    const cantidadEquipos = parseInt(equiposValor, 10) || 0;
+                    const cantidadDeEtiquetas = cantidadEquipos > 0 ? Math.ceil(cantidadEquipos / equiposPorCaja) : 1;
+                    const mesaEntrega = esPcLinux && map.MESA_ENTREGA ? limpiarValor(fila[map.MESA_ENTREGA]) : '';
                     for (let i = 0; i < cantidadDeEtiquetas; i++) {
-                        let textoNumeracion = "";
-                        
-                        if (cantidadEquipos > 0 && cantidadEquipos < equiposPorCaja) {
+                        let textoNumeracion = '';
+                        if (esPcLinux) {
+                            textoNumeracion = mesaEntrega;
+                        } else if (cantidadEquipos > 0 && cantidadEquipos < equiposPorCaja) {
                             textoNumeracion = cantidadEquipos.toString();
                         } else if (cantidadEquipos >= equiposPorCaja) {
                             textoNumeracion = `${i + 1}/${cantidadDeEtiquetas}`;
                         }
-
-                        const nombre = map.NOMBRE ? limpiarValor(fila[map.NOMBRE]) : "";
-                        const localidad = map.LOCALIDAD ? limpiarValor(fila[map.LOCALIDAD]) : "";
-                        const departamento = map.DEPARTAMENTO ? limpiarValor(fila[map.DEPARTAMENTO]) : "";
-
-                        const divNum = textoNumeracion !== "" ? `<div class="caja-numeracion">${textoNumeracion}</div>` : "";
-                        const divEq = cantidadEquipos > 0 ? `<div class="caja-equipos"><div class="numero-equipos">${equiposValor}</div><div class="texto-equipos">EQUIPOS</div></div>` : "";
-
+                        const nombre = map.NOMBRE ? limpiarValor(fila[map.NOMBRE]) : '';
+                        const localidad = map.LOCALIDAD ? limpiarValor(fila[map.LOCALIDAD]) : '';
+                        const departamento = map.DEPARTAMENTO ? limpiarValor(fila[map.DEPARTAMENTO]) : '';
+                        const divNum = textoNumeracion !== '' ? `<div class="caja-numeracion">${textoNumeracion}</div>` : '';
+                        const divEq = cantidadEquipos > 0 ? `<div class="caja-equipos"><div class="numero-equipos">${equiposValor}</div><div class="texto-equipos">EQUIPOS</div></div>` : '';
                         htmlContent += `
                             <div class="etiqueta">
                                 <div class="etiqueta-borde-interno">
@@ -288,17 +222,13 @@
                             </div>`;
                     }
                 });
-
                 htmlContent += '</div>';
-                
                 printArea.innerHTML = htmlContent;
-                
                 setTimeout(() => {
                     window.print();
-                    fileInput.value = ""; 
+                    fileInput.value = '';
                 }, 500);
             };
-            
             reader.readAsArrayBuffer(file);
         });
     </script>
