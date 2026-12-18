@@ -37,7 +37,7 @@
             #ui-container,#modal { display:none !important; }
             #print-area { display:block !important; }
             @page { size:A4; margin:20mm 16mm; }
-            @page entrega-uno-a-uno { size:A4 landscape; margin:10mm; }
+            @page entrega-uno-a-uno { size:A4 portrait; margin:10mm; }
             body { background:#fff !important; color:#000 !important; margin:0; padding:0; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
             .etiquetas-container { display:block; font-family:'Times New Roman',Times,serif; }
             .etiquetas-container.entrega-uno-a-uno { page:entrega-uno-a-uno; font-family:Arial,sans-serif; }
@@ -53,19 +53,19 @@
             .cue { font-size:38pt; font-weight:bold; letter-spacing:2px; margin-bottom:10px; }
             .nombre { font-size:18pt; text-transform:uppercase; margin-bottom:8px; font-weight:bold; line-height:1.2; width:100%; text-wrap:balance; overflow-wrap:break-word; }
             .ubicacion { font-size:14pt; text-transform:uppercase; letter-spacing:.5px; line-height:1.2; width:100%; text-wrap:balance; overflow-wrap:break-word; }
-            .entrega-uno-a-uno .etiqueta { height:180mm; min-height:180mm; margin:0; padding:2mm; page-break-after:always; break-after:page; }
-            .entrega-uno-a-uno .etiqueta:last-child { page-break-after:auto; break-after:auto; }
-            .entrega-uno-a-uno .etiqueta-borde-interno { min-height:176mm; justify-content:flex-start; align-items:stretch; text-align:left; padding:5mm 7mm; gap:3mm; }
-            .entrega-encabezado { display:flex; justify-content:center; align-items:center; width:100%; height:55mm; border-bottom:1px solid #94a3b8; padding-bottom:3mm; box-sizing:border-box; }
+            .entrega-uno-a-uno .etiqueta { height:65mm; min-height:65mm; margin:0 0 3mm; padding:1mm; page-break-inside:avoid; break-inside:avoid; }
+            .entrega-uno-a-uno .etiqueta:last-child { margin-bottom:0; }
+            .entrega-uno-a-uno .etiqueta-borde-interno { min-height:63mm; justify-content:flex-start; align-items:stretch; text-align:left; padding:2mm 3mm; gap:1mm; }
+            .entrega-encabezado { display:flex; justify-content:center; align-items:center; width:100%; height:13mm; flex:0 0 13mm; border-bottom:1px solid #94a3b8; padding-bottom:1mm; box-sizing:border-box; }
             .entrega-encabezado img { display:block; max-width:100%; max-height:100%; object-fit:contain; }
-            .entrega-fila { display:grid; grid-template-columns:1fr auto; gap:5mm; align-items:stretch; }
-            .entrega-dato { min-width:0; padding:2mm 3mm; border:1px solid #64748b; overflow-wrap:anywhere; }
-            .entrega-dato span { display:block; margin-bottom:1mm; color:#334155; font-size:9pt; font-weight:bold; letter-spacing:.4px; }
-            .entrega-dato strong { display:block; font-size:13pt; line-height:1.2; }
-            .entrega-cue strong,.entrega-mesa strong { font-size:20pt; }
-            .entrega-institucion strong { font-size:17pt; text-transform:uppercase; }
-            .entrega-persona strong { font-size:15pt; }
-            .entrega-par { display:grid; grid-template-columns:1fr 1fr; gap:5mm; }
+            .entrega-fila { display:grid; grid-template-columns:1fr auto; gap:2mm; align-items:stretch; }
+            .entrega-dato { min-width:0; padding:1mm 1.5mm; border:1px solid #64748b; overflow-wrap:anywhere; }
+            .entrega-dato span { display:block; margin-bottom:.5mm; color:#334155; font-size:6.5pt; font-weight:bold; letter-spacing:.3px; }
+            .entrega-dato strong { display:block; font-size:9pt; line-height:1.05; }
+            .entrega-cue strong,.entrega-mesa strong { font-size:12pt; }
+            .entrega-institucion strong { font-size:10pt; text-transform:uppercase; }
+            .entrega-persona strong { font-size:9pt; }
+            .entrega-par { display:grid; grid-template-columns:1fr 1fr; gap:2mm; }
         }
     </style>
 </head>
